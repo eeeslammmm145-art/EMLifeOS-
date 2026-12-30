@@ -1,0 +1,38 @@
+
+name: Build EM Life OS APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'EMLifeOS_CloudBuild-1.zip'
+      - '.github/workflows/build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract project
+        run: |
+          unzip -q EMLifeOS_CloudBuild-1.zip -d source
+          PROJECT=$(find source -name gradlew -type f | head -n 1)
+          test -n "$PROJECT"
+          cd "$(dirname "$PROJECT")"
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: EMLifeOS-APK
+          path: source/**/build/outputs/apk/debug/*.apk
